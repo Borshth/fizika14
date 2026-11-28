@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Физика · Работа, мощность и КПД</title>
+<style>
+:root{
+  --bg:#0f1216;
+  --panel:#171b21;
+  --panel-2:#1d232a;
+  --line:#2b333c;
+  --text:#dbe3ea;
+  --muted:#8c9aa8;
+  --amber:#f5a623;
+  --amber-dim:#a9741a;
+  --green:#3fbf7f;
+  --red:#e05757;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(1200px 600px at 50% -250px,#1c242d 0%,transparent 70%),var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,var(--amber) 0 14px,#12161a 14px 28px);opacity:.92}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;background:linear-gradient(180deg,#1a2128,#12161a);border-bottom:1px solid var(--line)}
+.hero-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:22px}
+.stamp{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:2px;
+}
+h1{
+  font-size:clamp(36px,7vw,72px);line-height:.96;margin:26px 0 16px;
+  font-weight:800;letter-spacing:-.02em;text-transform:uppercase;
+}
+h1 em{font-style:normal;color:var(--amber)}
+.lead{color:var(--muted);max-width:62ch;font-size:17px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:24px 0 34px}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#f0c98a;
+  background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.28);
+  padding:5px 10px;border-radius:2px;
+}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:60;background:rgba(15,18,22,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav a{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;padding:14px 16px;border-bottom:2px solid transparent;white-space:nowrap;
+}
+.nav a:hover{color:var(--text);border-bottom-color:var(--amber-dim)}
+
+/* ---------- SECTIONS ---------- */
+section{padding:56px 0 6px;scroll-margin-top:64px}
+.sec-title{display:flex;align-items:baseline;gap:14px;margin:0 0 26px;font-size:24px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.sec-title .num{font-family:var(--mono);color:var(--amber);font-size:13px;border:1px solid rgba(245,166,35,.4);padding:2px 8px;border-radius:2px;letter-spacing:.1em}
+.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+/* ---------- CARDS ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{
+  position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-left:3px solid var(--amber-dim);
+  border-radius:3px;padding:18px 18px 16px;transition:border-color .18s,transform .18s;
+}
+.card::after{content:"";position:absolute;top:0;right:0;width:14px;height:14px;border-top:1px solid rgba(245,166,35,.22);border-right:1px solid rgba(245,166,35,.22)}
+.card:hover{border-left-color:var(--amber);transform:translateY(-2px)}
+.card h3{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#fff}
+.formula{
+  font-family:var(--mono);font-size:17px;color:#ffd27a;text-align:center;letter-spacing:.02em;
+  background:rgba(245,166,35,.07);border:1px dashed rgba(245,166,35,.35);
+  padding:10px 12px;border-radius:2px;margin:10px 0 12px;
+}
+.card p{font-size:13.5px;color:#b3c0cc;margin:0 0 8px}
+.card ul{margin:0;padding-left:18px;font-size:13.5px;color:#b3c0cc}
+.card ul li{margin-bottom:4px}
+.card ul li b{color:#fff}
+
+/* ---------- TASKS ---------- */
+.group-head{display:flex;align-items:center;gap:12px;margin:36px 0 14px}
+.group-head .gindex{font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid rgba(245,166,35,.4);padding:2px 7px;border-radius:2px}
+.group-head h3{margin:0;font-size:17px;text-transform:uppercase;letter-spacing:.1em}
+.group-head .gcount{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.group-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.task-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tid{font-family:var(--mono);font-size:12px;font-weight:700;color:#0f1216;background:var(--amber);padding:2px 7px;border-radius:2px}
+.task-head h4{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#fff;flex:1}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+.cond{font-size:13.5px;color:#aab7c3;margin:0 0 10px}
+.question{font-size:14px;font-weight:600;color:#fff;margin:0 0 10px}
+.opts{margin:0 0 12px;padding-left:20px;font-size:13px;color:#a4b1bd}
+.opts li{padding:4px 0;border-bottom:1px dashed #232b34}
+.opts li:last-child{border-bottom:none}
+
+details.sol{margin-top:auto;border-top:1px dashed #2b333c;padding-top:10px}
+details.sol summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary::before{content:"▸";font-size:13px;transition:transform .2s}
+details.sol[open] summary::before{transform:rotate(90deg)}
+.sol-body{font-size:13.5px;color:#b3c0cc;padding-top:10px}
+.sol-body .ans{font-family:var(--mono);color:#ffd27a;margin:8px 0 0}
+
+/* ---------- QUIZ ---------- */
+.quiz-bar{
+  position:sticky;top:49px;z-index:50;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:#131820;border:1px solid var(--line);border-radius:3px;padding:12px 16px;margin-bottom:22px;
+}
+.quiz-bar .label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.quiz-bar .score{font-family:var(--mono);font-size:18px;color:var(--amber);font-weight:700}
+.bar{flex:1;min-width:140px;height:8px;background:#0b0e12;border:1px solid #262e37;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber-dim),var(--amber));transition:width .3s}
+.btn{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:#0f1216;background:var(--amber);border:none;padding:9px 16px;border-radius:2px;cursor:pointer;
+}
+.btn:hover{background:#ffc04d}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--text);border-color:var(--amber-dim)}
+.quiz-card{padding-bottom:16px}
+.answers{display:grid;gap:8px;margin-top:4px}
+.answer{
+  text-align:left;font:inherit;font-size:14px;color:var(--text);
+  background:#141920;border:1px solid #2b333c;border-radius:2px;padding:10px 14px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.answer:hover:not(:disabled){border-color:var(--amber);background:#1b222a}
+.answer:disabled{cursor:default}
+.answer.correct{border-color:var(--green);background:rgba(63,191,127,.13);color:#a8f0c9}
+.answer.wrong{border-color:var(--red);background:rgba(224,87,87,.13);color:#f3b4b4}
+.feedback{margin-top:12px;font-size:13.5px;color:#b3c0cc;border-left:3px solid var(--line);padding:8px 12px;background:#141920}
+.feedback.ok{border-left-color:var(--green)}
+.feedback.no{border-left-color:var(--red)}
+.result{
+  display:none;margin-top:26px;padding:20px 22px;border:1px solid rgba(245,166,35,.4);
+  background:rgba(245,166,35,.07);border-radius:3px;
+  font-size:16px;
+}
+.result.show{display:block}
+.result b{color:var(--amber)}
+
+/* ---------- FOOTER ---------- */
+footer{margin-top:60px;border-top:1px solid var(--line);background:#11151a}
+footer .wrap{padding:22px 20px 34px}
+footer p{margin:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .quiz-bar{top:47px}
+  section{padding-top:40px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hazard"></div>
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="stamp">Физика · Занятие 09</span>
+      <span class="stamp">Банк 28 заданий · v20</span>
+    </div>
+    <h1>Работа, мощность<br>и <em>КПД</em></h1>
+    <p class="lead">Интерактивный конспект: формулы, разбор всех 28 заданий с решениями и проверочный тест с мгновенной проверкой.</p>
+    <div class="chips">
+      <span class="chip">28 заданий</span>
+      <span class="chip">18 вопросов теста</span>
+      <span class="chip">1 кН = 1000 Н</span>
+      <span class="chip">1 кДж = 1000 Дж</span>
+      <span class="chip">1 кВт = 1000 Вт</span>
+    </div>
+  </div>
+  <div class="hazard"></div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="#theory">01 · Теория</a>
+    <a href="#tasks">02 · Задания</a>
+    <a href="#quiz">03 · Тест</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================= ТЕОРИЯ ================= -->
+  <section id="theory">
+    <h2 class="sec-title"><span class="num">01</span>Теория</h2>
+    <div class="grid">
+
+      <article class="card">
+        <h3>Механическая работа</h3>
+        <div class="formula">A = F · s · cos α</div>
+        <p>Работа — скалярная величина, измеряется в джоулях (Дж).</p>
+        <ul>
+          <li><b>α = 0°</b> → A = F·s &gt; 0 (сила по движению)</li>
+          <li><b>α = 90°</b> → A = 0 (сила перпендикулярна движению)</li>
+          <li><b>α = 180°</b> → A = −F·s &lt; 0 (сила против движения)</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Мощность</h3>
+        <div class="formula">P = A / t</div>
+        <p>Единица мощности — ватт (Вт); 1 Вт = 1 Дж/с.</p>
+        <p>Средняя мощность за несколько этапов:</p>
+        <div class="formula">P = (A₁ + A₂) / (t₁ + t₂)</div>
+        <p>Складывать или усреднять мощности этапов без учёта времени нельзя.</p>
+      </article>
+
+      <article class="card">
+        <h3>КПД</h3>
+        <div class="formula">η = A<sub>пол</sub> / E<sub>затр</sub> · 100 %</div>
+        <ul>
+          <li>A<sub>пол</sub> = η · E<sub>затр</sub></li>
+          <li>E<sub>затр</sub> = A<sub>пол</sub> / η</li>
+          <li>E<sub>затр</sub> = A<sub>пол</sub> + Q<sub>потерь</sub></li>
+          <li>Без накопленной энергии всегда η &lt; 100 %</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Полезная мощность и скорость</h3>
+        <div class="formula">P<sub>пол</sub> = A<sub>пол</sub> / t</div>
+        <p>При равномерном движении вся полезная мощность идёт на преодоление сопротивления:</p>
+        <div class="formula">P<sub>пол</sub> = F · v</div>
+        <p>Отсюда v = P<sub>пол</sub> / F.</p>
+      </article>
+
+      <article class="card">
+        <h3>Подъём груза</h3>
+        <div class="formula">A<sub>пол</sub> = m · g · h</div>
+        <div class="formula">P<sub>пол</sub> = m · g · h / t</div>
+        <p>Проверка разрешимости: требуемая полезная мощность не может быть больше потребляемой.</p>
+        <div class="formula">P<sub>пол</sub> ≤ P<sub>потр</sub></div>
+      </article>
+
+      <article class="card">
+        <h3>Наклонная плоскость</h3>
+        <div class="formula">A<sub>пол</sub> = m · g · h</div>
+        <div class="formula">A<sub>затр</sub> = F<sub>тяги</sub> · L</div>
+        <div class="formula">η = mgh / (F<sub>тяги</sub> · L)</div>
+        <p>Часть работы тяги уходит на преодоление трения: A<sub>тр</sub> = F<sub>тр</sub> · L.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= ЗАДАНИЯ ================= -->
+  <section id="tasks">
+    <h2 class="sec-title"><span class="num">02</span>Задания и разбор</h2>
+    <div id="tasks-root"></div>
+  </section>
+
+  <!-- ================= ТЕСТ ================= -->
+  <section id="quiz">
+    <h2 class="sec-title"><span class="num">03</span>Проверочный тест</h2>
+
+    <div class="quiz-bar">
+      <span class="label">Счёт</span>
+      <span class="score" id="q-score">0 / 18</span>
+      <div class="bar"><i id="q-progress"></i></div>
+      <span class="label" id="q-done">0 из 18</span>
+      <button class="btn ghost" id="q-reset" type="button">Сброс</button>
+    </div>
+
+    <div class="grid" id="quiz-list"></div>
+
+    <div class="result" id="quiz-result">
+      <span id="q-verdict"></span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="hazard"></div>
+  <div class="wrap">
+    <p>Физика · Занятие 09 · Работа, мощность и КПД · методический экземпляр, версия 20</p>
+  </div>
+</footer>
+
+<script>
+/* =================== ДАННЫЕ ЗАДАНИЙ =================== */
+const TASKS = [
+{id:'01',group:'Разминка',title:'Отметки на полу',tag:'резерв',
+ cond:'Тележка перемещается вдоль координатной оси с отметки 1,4 м на отметку 6,1 м.',
+ q:'Определите модуль перемещения.',
+ sol:'6,1 − 1,4 = 4,7 м.',ans:'4,7 м'},
+
+{id:'02',group:'Разминка',title:'Динамометр',
+ cond:'Динамометр показывает 0,65 кН.',
+ q:'Выразите силу в ньютонах.',
+ sol:'0,65 × 1000 = 650 Н.',ans:'650 Н'},
+
+{id:'03',group:'Разминка',title:'Равномерный подъём',
+ cond:'Груз массой 12 кг поднимают вертикально с постоянной скоростью. Примите g = 10 Н/кг, сопротивлением воздуха пренебрегите.',
+ q:'Определите силу тяги.',
+ sol:'Равнодействующая равна нулю, поэтому сила тяги равна силе тяжести: 12 × 10 = 120 Н.',ans:'120 Н'},
+
+{id:'04',group:'Техника',title:'Знак работы',
+ cond:'Ящик перемещается вправо по горизонтальному полу.',
+ q:'Какая из перечисленных сил совершает отрицательную работу?',
+ opts:['Тяга, направленная вправо','Сила трения, направленная влево','Сила тяжести','Нормальная реакция опоры'],
+ sol:'Сила трения направлена против перемещения — её работа отрицательна. Тяга, направленная по движению, совершает положительную работу; вертикальные силы работы не совершают.',
+ ans:'Сила трения, направленная влево'},
+
+{id:'05',group:'Техника',title:'Тележка',
+ cond:'Тележка переместилась на 5 м в направлении постоянной силы тяги 28 Н.',
+ q:'Определите работу силы тяги.',
+ sol:'A = F · s = 28 × 5 = 140 Дж.',ans:'140 Дж'},
+
+{id:'06',group:'Техника',title:'Платформа',tag:'резерв',
+ cond:'Работа постоянной силы тяги, направленной вдоль перемещения платформы на 8 м, равна 360 Дж.',
+ q:'Определите модуль силы тяги.',
+ sol:'F = A / s = 360 / 8 = 45 Н.',ans:'45 Н'},
+
+{id:'07',group:'Повторения',title:'Путь груза',
+ cond:'Постоянная сила тяги 36 Н, направленная вдоль движения саней, совершила работу 252 Дж.',
+ q:'Определите путь саней.',
+ sol:'s = A / F = 252 / 36 = 7 м.',ans:'7 м'},
+
+{id:'08',group:'Повторения',title:'Тележка и сопротивление',
+ cond:'Тележка переместилась по горизонтальному полу на 3 м. Постоянная сила тяги 50 Н направлена по движению, постоянная сила сопротивления 12 Н — против движения.',
+ q:'Определите работу силы сопротивления и суммарную работу двух сил.',
+ sol:'A₁ = 50 × 3 = 150 Дж; A₂ = −12 × 3 = −36 Дж; AΣ = 150 − 36 = 114 Дж.',
+ ans:'Работа сопротивления: −36 Дж; суммарная работа: 114 Дж'},
+
+{id:'09',group:'Повторения',title:'Два участка',
+ cond:'На графике показана зависимость модуля силы тяги от пути: 30 Н на участке 0–5 м и 20 Н на участке 5–9 м. Сила направлена вдоль движения.',
+ q:'Определите общую работу силы тяги.',
+ sol:'A₁ = 30 × 5 = 150 Дж; A₂ = 20 × 4 = 80 Дж; A = 150 + 80 = 230 Дж.',ans:'230 Дж'},
+
+{id:'10',group:'Повторения',title:'Механизм',tag:'резерв',
+ cond:'За 28 с механизм совершил работу 840 Дж.',
+ q:'Определите среднюю мощность.',
+ sol:'P = A / t = 840 / 28 = 30 Вт.',ans:'30 Вт'},
+
+{id:'11',group:'Повторения',title:'Два этапа работы',
+ cond:'Механизм за первые 10 с совершил работу 400 Дж, а за следующие 30 с — 600 Дж.',
+ q:'Определите среднюю мощность за всё время.',
+ opts:['Полная работа делится на полное время','Мощности этапов складываются','Мощности этапов усредняются без учёта времени','Используется мощность более продолжительного этапа'],
+ sol:'P = (400 + 600) / (10 + 30) = 25 Вт. Среднее арифметическое мощностей этапов (40 Вт и 20 Вт) не подходит: этапы имеют разную длительность.',
+ ans:'25 Вт'},
+
+{id:'12',group:'Повторения',title:'Электропривод',
+ cond:'Средняя мощность электропривода 60 Вт, он работает 24 с.',
+ q:'Определите совершённую работу.',
+ sol:'A = P · t = 60 × 24 = 1440 Дж.',ans:'1440 Дж'},
+
+{id:'13',group:'Повторения',title:'Продолжительность работы',tag:'резерв',
+ cond:'Механизм совершил работу 720 Дж. Средняя мощность за это время составила 40 Вт.',
+ q:'Определите время работы.',
+ sol:'t = A / P = 720 / 40 = 18 с.',ans:'18 с'},
+
+{id:'14',group:'Повторения',title:'Две бригады',tag:'резерв',
+ cond:'Бригада А совершила работу 1800 Дж за 60 с. Бригада Б совершила 1500 Дж за 40 с.',
+ q:'Определите отношение средней мощности бригады Б к мощности бригады А. Ответ округлите до сотых.',
+ sol:'P(А) = 1800 / 60 = 30 Вт; P(Б) = 1500 / 40 = 37,5 Вт; P(Б) / P(А) = 1,25.',ans:'1,25'},
+
+{id:'15',group:'Повторения',title:'Энергия механизма',
+ cond:'Механизм получил 500 Дж энергии и совершил полезную работу 350 Дж.',
+ q:'Определите КПД.',
+ sol:'η = 350 / 500 × 100 % = 70 %.',ans:'70 %'},
+
+{id:'16',group:'Повторения',title:'Два привода',tag:'резерв',
+ cond:'Привод А: затраты 600 Дж, полезная работа 450 Дж. Привод Б: затраты 500 Дж, полезная работа 400 Дж.',
+ q:'Определите КПД каждого привода и разность КПД в процентных пунктах.',
+ sol:'η(А) = 450 / 600 × 100 % = 75 %; η(Б) = 400 / 500 × 100 % = 80 %; разность 5 п. п.',
+ ans:'КПД А: 75 %; КПД Б: 80 %; разность: 5 п. п.'},
+
+{id:'17',group:'Повторения',title:'Распределение энергии',
+ cond:'Устройство получило 1200 Дж энергии при КПД 75 %. Энергия, не использованная для полезной работы, перешла во внутреннюю энергию устройства и среды.',
+ q:'Определите полезную работу и энергетические потери.',
+ sol:'A(пол) = 1200 × 0,75 = 900 Дж; E(пот) = 1200 − 900 = 300 Дж.',
+ ans:'Полезная работа: 900 Дж; потери: 300 Дж'},
+
+{id:'18',group:'Повторения',title:'Энергозатраты',
+ cond:'Устройство выполнило полезную работу 240 Дж при КПД 60 %.',
+ q:'Определите затраченную энергию.',
+ sol:'E(затр) = 240 / 0,6 = 400 Дж.',ans:'400 Дж'},
+
+{id:'19',group:'Под нагрузкой',title:'Наклонная плоскость',
+ cond:'Груз массой 20 кг равномерно тянут вверх по наклонной плоскости длиной 5 м и высотой 3 м. Тяга направлена вдоль плоскости, постоянная сила трения равна 40 Н. Примите g = 10 Н/кг.',
+ q:'Определите работу силы тяги и КПД наклонной плоскости.',
+ sol:'A(пол) = mgh = 20 × 10 × 3 = 600 Дж; на преодоление трения уходит 40 × 5 = 200 Дж; работа тяги 600 + 200 = 800 Дж; η = 600 / 800 × 100 % = 75 %.',
+ ans:'Работа тяги: 800 Дж; КПД: 75 %'},
+
+{id:'20',group:'Под нагрузкой',title:'Ограничение скорости',tag:'резерв',
+ cond:'Двигатель потребляет 500 Вт при КПД 80 %. При равномерном движении вся полезная мощность расходуется на преодоление постоянной силы сопротивления 200 Н.',
+ q:'Определите скорость движения.',
+ sol:'P(пол) = 500 × 0,8 = 400 Вт; v = P(пол) / F = 400 / 200 = 2 м/с.',ans:'2 м/с'},
+
+{id:'21',group:'Под нагрузкой',title:'Испытание подъёмника',
+ cond:'Подъёмник должен поднимать груз массой 100 кг на высоту 5 м за 10 с. Производитель заявляет потребляемую среднюю мощность 400 Вт. Примите g = 10 Н/кг.',
+ q:'Возможно ли это, если в процессе не расходуется ранее накопленная энергия и нет дополнительного источника энергии?',
+ opts:['Да, если КПД равен 80 %','Да, если уменьшить потери до нуля','Нет, даже при КПД 100 %','Недостаточно данных о КПД'],
+ sol:'A(пол) = 100 × 10 × 5 = 5000 Дж; P(пол) = 5000 / 10 = 500 Вт > 400 Вт. КПД составил бы 125 %, что невозможно.',
+ ans:'Нет, даже при КПД 100 %'},
+
+{id:'22',group:'Под нагрузкой',title:'Каких данных не хватает?',tag:'резерв',
+ cond:'Кран поднимает груз массой 60 кг на высоту 4 м. Известен КПД установки 75 %. Требуется определить среднюю потребляемую мощность. Примите g = 10 Н/кг.',
+ q:'Какую дополнительную величину достаточно измерить?',
+ sol:'A(пол) = mgh; E(затр) = A(пол) / 0,75; для P(потр) = E(затр) / t необходимо время подъёма.',
+ ans:'Время подъёма'},
+
+{id:'23',group:'Главный матч',title:'Спасательная станция — требования',tag:'резерв',
+ cond:'Контейнер массой 18 кг требуется поднять вертикально на 2 м. Примите g = 10 Н/кг. Полезной считается работа против силы тяжести. На подъём отведено не более 8 с.',
+ q:'Определите минимальную среднюю полезную мощность.',
+ sol:'A(пол) = 18 × 10 × 2 = 360 Дж; P(пол,min) = 360 / 8 = 45 Вт.',ans:'45 Вт'},
+
+{id:'24',group:'Главный матч',title:'Спасательная станция — выбор',
+ cond:'Требования: время не более 8 с, затраты не более 480 Дж, КПД не ниже 80 %. Полезная работа подъёма — 360 Дж. Установка А: 6 с, 500 Дж. Установка Б: 9 с, 400 Дж. Установка В: 8 с, 450 Дж. Установка Г: 7,5 с, 400 Дж.',
+ q:'Выберите все установки, выполняющие требования.',
+ opts:['Установка А','Установка Б','Установка В','Установка Г'],
+ sol:'А: η = 72 %, затраты 500 Дж — не подходит. Б: η = 90 %, но время 9 с — не подходит. В: η = 80 %, 8 с, 450 Дж — подходит. Г: η = 90 %, 7,5 с, 400 Дж — подходит.',
+ ans:'Установка В; Установка Г'},
+
+{id:'25',group:'Главный матч',title:'Спасательная станция — источник энергии',tag:'резерв',
+ cond:'Контейнер 18 кг поднимают вертикально на 2 м, g = 10 Н/кг. Станция располагает запасом 2000 Дж для подъёмника. КПД 90 %. Других потребителей нет.',
+ q:'Сколько полных подъёмов можно выполнить?',
+ sol:'A(пол) = 360 Дж; затраты одного подъёма E = 360 / 0,9 = 400 Дж; 2000 / 400 = 5 полных подъёмов.',ans:'5'},
+
+{id:'26',group:'Главный матч',title:'Спасательная станция — граница затрат',
+ cond:'Контейнер 18 кг, высота 2 м, g = 10 Н/кг. Ограничения: время не более 8 с, КПД от 80 до 90 %, средняя полезная мощность не более 50 Вт, средняя потребляемая мощность не более 60 Вт.',
+ q:'Определите минимально возможные затраты энергии.',
+ sol:'Из предельного КПД 90 % следует E(затр) ≥ 360 / 0,9 = 400 Дж. При t = 8 с остальные ограничения соблюдаются.',ans:'400 Дж'},
+
+{id:'27',group:'Главный матч',title:'Спасательная станция — граница времени',
+ cond:'Те же условия и ограничения, что в задании 26.',
+ q:'Определите минимально возможное время подъёма. Ответ округлите до сотых.',
+ sol:'Из P(пол) ≤ 50 Вт следует t ≥ 360 / 50 = 7,2 с. При минимальном расходе 400 Дж ограничение P(потр) ≤ 60 Вт требует t ≥ 400 / 60 ≈ 6,67 с. Строже первое; при 7,2 с и 400 Дж все ограничения выполняются.',ans:'7,2 с'},
+
+{id:'28',group:'Главный матч',title:'Спасательная станция — проект',
+ cond:'Те же условия: 18 кг, 2 м, g = 10 Н/кг; время ≤ 8 с; КПД 80–90 %; P(пол) ≤ 50 Вт; P(потр) ≤ 60 Вт.',
+ q:'Подберите допустимые параметры подъёмника: определите обе средние мощности и КПД. Дробные результаты округлите до сотых.',
+ sol:'Допустимая область: 7,2 ≤ t ≤ 8 с; 400 ≤ E ≤ min(450; 60t). Пример: t = 7,2 с, E = 400 Дж, P(пол) = 50 Вт, P(потр) = 55,56 Вт, η = 90 %. Другой пример: t = 8 с, E = 450 Дж, P(пол) = 45 Вт, P(потр) = 56,25 Вт, η = 80 %.',
+ ans:'Например: 7,2 с; 400 Дж; 50 Вт; 55,56 Вт; 90 %'}
+];
+
+/* =================== РЕНДЕР ЗАДАНИЙ =================== */
+const GROUPS = ['Разминка','Техника','Повторения','Под нагрузкой','Главный матч'];
+
+function taskCard(t){
+  const opts = t.opts
+    ? '<ol class="opts">' + t.opts.map(o=>`<li>${o}</li>`).join('') + '</ol>'
+    : '';
+  const tag = t.tag ? `<span class="tag">${t.tag}</span>` : '';
+  return `
+  <article class="card">
+    <div class="task-head">
+      <span class="tid">${t.id}</span>
+      <h4>${t.title}</h4>
+      ${tag}
+    </div>
+    <p class="cond">${t.cond}</p>
+    <p class="question">${t.q}</p>
+    ${opts}
+    <details class="sol">
+      <summary>Решение и ответ</summary>
+      <div class="sol-body">
+        <p>${t.sol}</p>
+        <p class="ans">Ответ: <b>${t.ans}</b></p>
+      </div>
+    </details>
+  </article>`;
+}
+
+(function renderTasks(){
+  const root = document.getElementById('tasks-root');
+  let html = '';
+  GROUPS.forEach((g, gi) => {
+    const list = TASKS.filter(t => t.group === g);
+    html += `
+      <div class="group-head">
+        <span class="gindex">${String(gi+1).padStart(2,'0')}</span>
+        <h3>${g}</h3>
+        <span class="gcount">${list.length} заданий</span>
+      </div>
+      <div class="grid">${list.map(taskCard).join('')}</div>`;
+  });
+  root.innerHTML = html;
+})();
+
+/* =================== ТЕСТ =================== */
+const QUIZ = [
+ {q:'Тележка переместилась на 5 м в направлении постоянной силы тяги 28 Н. Определите работу силы тяги.',
+  o:['140 Дж','33 Дж','5,6 Дж','0 Дж'], c:0,
+  e:'A = F · s = 28 × 5 = 140 Дж.'},
+
+ {q:'Динамометр показывает 0,65 кН. Выразите силу в ньютонах.',
+  o:['0,65 Н','65 Н','650 Н','6500 Н'], c:2,
+  e:'0,65 кН = 0,65 × 1000 = 650 Н.'},
+
+ {q:'Механизм за первые 10 с совершил работу 400 Дж, а за следующие 30 с — 600 Дж. Определите среднюю мощность за всё время.',
+  o:['20 Вт','25 Вт','30 Вт','40 Вт'], c:1,
+  e:'P = (400 + 600) / (10 + 30) = 1000 / 40 = 25 Вт. Полная работа делится на полное время.'},
+
+ {q:'Устройство получило 1200 Дж энергии при КПД 75 %. Определите полезную работу.',
+  o:['300 Дж','800 Дж','900 Дж','1000 Дж'], c:2,
+  e:'A(пол) = 1200 × 0,75 = 900 Дж; потери 300 Дж.'},
+
+ {q:'Устройство выполнило полезную работу 240 Дж при КПД 60 %. Определите затраченную энергию.',
+  o:['144 Дж','300 Дж','400 Дж','1440 Дж'], c:2,
+  e:'E(затр) = 240 / 0,6 = 400 Дж.'},
+
+ {q:'Ящик перемещается вправо по горизонтальному полу. Какая сила совершает отрицательную работу?',
+  o:['Тяга, направленная вправо','Сила трения, направленная влево','Сила тяжести','Нормальная реакция опоры'], c:1,
+  e:'Работа отрицательна, если сила направлена против перемещения. Вертикальные силы работы не совершают.'},
+
+ {q:'Постоянная сила тяги 36 Н совершила работу 252 Дж. Определите путь.',
+  o:['3 м','7 м','9 м','12 м'], c:1,
+  e:'s = A / F = 252 / 36 = 7 м.'},
+
+ {q:'Груз 20 кг равномерно тянут по наклонной плоскости длиной 5 м и высотой 3 м; сила трения 40 Н, g = 10 Н/кг. Определите работу силы тяги.',
+  o:['600 Дж','640 Дж','800 Дж','1000 Дж'], c:2,
+  e:'A(пол) = mgh = 600 Дж, работа против трения 40 × 5 = 200 Дж, итого 800 Дж.'},
+
+ {q:'КПД этой наклонной плоскости (mgh = 600 Дж, работа тяги 800 Дж)?',
+  o:['60 %','70 %','75 %','80 %'], c:2,
+  e:'η = 600 / 800 × 100 % = 75 %.'},
+
+ {q:'Подъёмник должен поднимать груз 100 кг на 5 м за 10 с при потребляемой мощности 400 Вт (g = 10 Н/кг). Возможно ли это без накопленной энергии?',
+  o:['Да, при КПД 80 %','Да, если убрать все потери','Нет, даже при КПД 100 %','Недостаточно данных о КПД'], c:2,
+  e:'Нужна полезная мощность 5000 / 10 = 500 Вт > 400 Вт. Понадобился бы КПД 125 %.'},
+
+ {q:'Устройство получило 500 Дж энергии и совершило 350 Дж полезной работы. Определите КПД.',
+  o:['60 %','70 %','75 %','85 %'], c:1,
+  e:'η = 350 / 500 × 100 % = 70 %.'},
+
+ {q:'Привод А: затраты 600 Дж, полезная работа 450 Дж. Определите КПД.',
+  o:['70 %','75 %','80 %','90 %'], c:1,
+  e:'η = 450 / 600 × 100 % = 75 %.'},
+
+ {q:'Привод А: 600 / 450 Дж; привод Б: 500 / 400 Дж. Разность КПД в процентных пунктах?',
+  o:['3 п. п.','5 п. п.','10 п. п.','15 п. п.'], c:1,
+  e:'η(А) = 75 %, η(Б) = 80 %, разность 5 п. п.'},
+
+ {q:'Двигатель потребляет 500 Вт при КПД 80 %; вся полезная мощность идёт на преодоление силы сопротивления 200 Н. Определите скорость.',
+  o:['1,6 м/с','2 м/с','2,5 м/с','4 м/с'], c:1,
+  e:'P(пол) = 400 Вт; v = 400 / 200 = 2 м/с.'},
+
+ {q:'Контейнер 18 кг поднимают вертикально на 2 м; время не более 8 с; g = 10 Н/кг. Минимальная средняя полезная мощность?',
+  o:['36 Вт','45 Вт','60 Вт','90 Вт'], c:1,
+  e:'A(пол) = 360 Дж; P = 360 / 8 = 45 Вт.'},
+
+ {q:'Требования к установке: время ≤ 8 с. Какая установка не подходит именно из-за времени подъёма?',
+  o:['А (6 с)','Б (9 с)','В (8 с)','Г (7,5 с)'], c:1,
+  e:'Установка Б поднимает за 9 с — это больше допустимых 8 с.'},
+
+ {q:'Станция имеет запас 2000 Дж; один подъём требует 400 Дж. Сколько полных подъёмов можно выполнить?',
+  o:['4','5','6','8'], c:1,
+  e:'2000 / 400 = 5 полных подъёмов.'},
+
+ {q:'КПД устройства 80 %, полезная работа 600 Дж. Определите затраченную энергию.',
+  o:['480 Дж','700 Дж','750 Дж','800 Дж'], c:2,
+  e:'E(затр) = 600 / 0,8 = 750 Дж.'}
+];
+
+const state = new Array(QUIZ.length).fill(null);
+let score = 0;
+
+const listEl   = document.getElementById('quiz-list');
+const scoreEl  = document.getElementById('q-score');
+const doneEl   = document.getElementById('q-done');
+const barEl    = document.getElementById('q-progress');
+const resultEl = document.getElementById('quiz-result');
+const verdictEl= document.getElementById('q-verdict');
+
+function buildQuiz(){
+  listEl.innerHTML = '';
+  QUIZ.forEach((item, qi) => {
+    const card = document.createElement('article');
+    card.className = 'card quiz-card';
+
+    const head = document.createElement('div');
+    head.className = 'task-head';
+    head.innerHTML = `<span class="tid">${String(qi+1).padStart(2,'0')}</span><h4>Вопрос ${qi+1}</h4>`;
+
+    const q = document.createElement('p');
+    q.className = 'question';
+    q.textContent = item.q;
+
+    const answers = document.createElement('div');
+    answers.className = 'answers';
+
+    item.o.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'answer';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => pick(qi, oi, card));
+      answers.appendChild(btn);
+    });
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.hidden = true;
+
+    card.append(head, q, answers, fb);
+    listEl.appendChild(card);
+  });
+}
+
+function pick(qi, oi, card){
+  if (state[qi] !== null) return;
+  state[qi] = oi;
+
+  const item = QUIZ[qi];
+  const buttons = [...card.querySelectorAll('.answer')];
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.c) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+
+  const ok = oi === item.c;
+  const fb = card.querySelector('.feedback');
+  fb.hidden = false;
+  fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = (ok ? '<b>Верно.</b> ' : '<b>Неверно.</b> ') + item.e;
+
+  if (ok) score++;
+  updateBar();
+}
+
+function updateBar(){
+  const total = QUIZ.length;
+  const done = state.filter(s => s !== null).length;
+
+  barEl.style.width = Math.round(done / total * 100) + '%';
+  scoreEl.textContent = score + ' / ' + total;
+  doneEl.textContent = done + ' из ' + total;
+
+  if (done === total){
+    const p = Math.round(score / total * 100);
+    let verdict;
+    if (p >= 90) verdict = 'Отлично — тема освоена.';
+    else if (p >= 70) verdict = 'Хорошо, но есть отдельные пробелы.';
+    else if (p >= 50) verdict = 'Стоит повторить формулы мощности и КПД.';
+    else verdict = 'Вернитесь к теории и разбору задач, затем пройдите тест снова.';
+    verdictEl.innerHTML = `Результат: <b>${score} из ${total}</b> (${p} %). ${verdict}`;
+    resultEl.classList.add('show');
+  } else {
+    resultEl.classList.remove('show');
+  }
+}
+
+document.getElementById('q-reset').addEventListener('click', () => {
+  score = 0;
+  state.fill(null);
+  resultEl.classList.remove('show');
+  buildQuiz();
+  updateBar();
+  document.getElementById('quiz').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+buildQuiz();
+updateBar();
+</script>
+</body>
+</html>
