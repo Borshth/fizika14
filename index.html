@@ -113,6 +113,17 @@ section{padding:56px 0 6px;scroll-margin-top:64px}
 .opts li{padding:4px 0;border-bottom:1px dashed #232b34}
 .opts li:last-child{border-bottom:none}
 
+/* ---------- VISUALS & TABLES ---------- */
+.task-visual{margin:12px 0;display:flex;justify-content:center}
+.data-table{
+  width:100%;border-collapse:collapse;margin:10px 0;font-family:var(--mono);font-size:13px;
+  background:#141920;border:1px solid var(--line);border-radius:2px;overflow:hidden;
+}
+.data-table th,.data-table td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+.data-table th{background:rgba(245,166,35,.08);color:#f0c98a;font-weight:normal}
+.data-table tr:nth-child(even){background:#1d232a}
+
+/* ---------- SOLUTIONS ---------- */
 details.sol{margin-top:auto;border-top:1px dashed #2b333c;padding-top:10px}
 details.sol summary{
   cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;
@@ -350,8 +361,35 @@ const TASKS = [
  ans:'Работа сопротивления: −36 Дж; суммарная работа: 114 Дж'},
 
 {id:'09',group:'Повторения',title:'Два участка',
- cond:'На графике показана зависимость модуля силы тяги от пути: 30 Н на участке 0–5 м и 20 Н на участке 5–9 м. Сила направлена вдоль движения.',
+ cond:'На графике показана зависимость модуля силы тяги от пути. На обоих участках сила направлена вдоль движения.',
  q:'Определите общую работу силы тяги.',
+ visual:`<svg viewBox="0 0 260 150" style="width:100%; max-width:320px; margin: 12px auto; display:block; font-family:var(--mono);">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8c9aa8"/>
+        </marker>
+      </defs>
+      <!-- Grid -->
+      <line x1="30" y1="60" x2="230" y2="60" stroke="#2b333c" stroke-dasharray="4"/>
+      <line x1="30" y1="90" x2="210" y2="90" stroke="#2b333c" stroke-dasharray="4"/>
+      <line x1="130" y1="60" x2="130" y2="120" stroke="#2b333c" stroke-dasharray="4"/>
+      <line x1="210" y1="90" x2="210" y2="120" stroke="#2b333c" stroke-dasharray="4"/>
+      <!-- Axes -->
+      <line x1="30" y1="120" x2="250" y2="120" stroke="#8c9aa8" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="30" y1="120" x2="30" y2="20" stroke="#8c9aa8" stroke-width="2" marker-end="url(#arrow)"/>
+      <!-- Labels -->
+      <text x="240" y="135" fill="#8c9aa8" font-size="11">s, м</text>
+      <text x="10" y="20" fill="#8c9aa8" font-size="11">F, Н</text>
+      <!-- X-ticks -->
+      <text x="25" y="135" fill="#8c9aa8" font-size="11">0</text>
+      <text x="125" y="135" fill="#8c9aa8" font-size="11">5</text>
+      <text x="205" y="135" fill="#8c9aa8" font-size="11">9</text>
+      <!-- Y-ticks -->
+      <text x="10" y="64" fill="#8c9aa8" font-size="11">30</text>
+      <text x="10" y="94" fill="#8c9aa8" font-size="11">20</text>
+      <!-- Graph Line -->
+      <polyline points="30,60 130,60 130,90 210,90" fill="none" stroke="#f5a623" stroke-width="3"/>
+    </svg>`,
  sol:'A₁ = 30 × 5 = 150 Дж; A₂ = 20 × 4 = 80 Дж; A = 150 + 80 = 230 Дж.',ans:'230 Дж'},
 
 {id:'10',group:'Повторения',title:'Механизм',tag:'резерв',
@@ -387,7 +425,12 @@ const TASKS = [
  sol:'η = 350 / 500 × 100 % = 70 %.',ans:'70 %'},
 
 {id:'16',group:'Повторения',title:'Два привода',tag:'резерв',
- cond:'Привод А: затраты 600 Дж, полезная работа 450 Дж. Привод Б: затраты 500 Дж, полезная работа 400 Дж.',
+ cond:'Результаты испытаний двух приводов приведены в таблице.',
+ visual:`<table class="data-table">
+      <tr><th>Привод</th><th>Затраты, Дж</th><th>Полезная работа, Дж</th></tr>
+      <tr><td>A</td><td>600</td><td>450</td></tr>
+      <tr><td>Б</td><td>500</td><td>400</td></tr>
+    </table>`,
  q:'Определите КПД каждого привода и разность КПД в процентных пунктах.',
  sol:'η(А) = 450 / 600 × 100 % = 75 %; η(Б) = 400 / 500 × 100 % = 80 %; разность 5 п. п.',
  ans:'КПД А: 75 %; КПД Б: 80 %; разность: 5 п. п.'},
@@ -433,7 +476,14 @@ const TASKS = [
  sol:'A(пол) = 18 × 10 × 2 = 360 Дж; P(пол,min) = 360 / 8 = 45 Вт.',ans:'45 Вт'},
 
 {id:'24',group:'Главный матч',title:'Спасательная станция — выбор',
- cond:'Требования: время не более 8 с, затраты не более 480 Дж, КПД не ниже 80 %. Полезная работа подъёма — 360 Дж. Установка А: 6 с, 500 Дж. Установка Б: 9 с, 400 Дж. Установка В: 8 с, 450 Дж. Установка Г: 7,5 с, 400 Дж.',
+ cond:'Требования: время не более 8 с, затраты не более 480 Дж, КПД не ниже 80 %. Полезная работа подъёма — 360 Дж. Данные установок приведены в таблице.',
+ visual:`<table class="data-table">
+      <tr><th>Установка</th><th>Время, с</th><th>Затраты, Дж</th></tr>
+      <tr><td>А</td><td>6</td><td>500</td></tr>
+      <tr><td>Б</td><td>9</td><td>400</td></tr>
+      <tr><td>В</td><td>8</td><td>450</td></tr>
+      <tr><td>Г</td><td>7,5</td><td>400</td></tr>
+    </table>`,
  q:'Выберите все установки, выполняющие требования.',
  opts:['Установка А','Установка Б','Установка В','Установка Г'],
  sol:'А: η = 72 %, затраты 500 Дж — не подходит. Б: η = 90 %, но время 9 с — не подходит. В: η = 80 %, 8 с, 450 Дж — подходит. Г: η = 90 %, 7,5 с, 400 Дж — подходит.',
@@ -469,6 +519,7 @@ function taskCard(t){
     ? '<ol class="opts">' + t.opts.map(o=>`<li>${o}</li>`).join('') + '</ol>'
     : '';
   const tag = t.tag ? `<span class="tag">${t.tag}</span>` : '';
+  const visual = t.visual ? `<div class="task-visual">${t.visual}</div>` : '';
   return `
   <article class="card">
     <div class="task-head">
@@ -477,6 +528,7 @@ function taskCard(t){
       ${tag}
     </div>
     <p class="cond">${t.cond}</p>
+    ${visual}
     <p class="question">${t.q}</p>
     ${opts}
     <details class="sol">
